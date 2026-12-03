@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Checkout - Chirp</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/style.css"></head>
+<body><header><a href="/feed"><strong>Chirp</strong></a>
+<nav><a href="/feed">Feed</a> <a href="/messages">Messages</a> <a href="/checkout">Checkout</a>
+<a href="/signup">Sign up</a> <a href="/login">Log in</a></nav></header>
+<main>
+<h1>Checkout</h1>
+<p class="note">Mock checkout: no real payment provider is called. The only accepted payment method is the test value <code>mock_card_ok</code>.</p>
+<form id="checkout-form">
+  <label>Product <select name="sku" data-testid="checkout-sku"></select></label>
+  <label>Quantity <input name="qty" type="number" min="1" max="10" value="1" data-testid="checkout-qty"></label>
+  <label>Payment method <input name="paymentMethod" value="mock_card_ok" data-testid="checkout-payment"></label>
+  <button type="submit" data-testid="checkout-submit">Pay</button>
+</form>
+<p class="error" data-testid="error" role="alert"></p>
+<section id="receipt" hidden data-testid="receipt">
+  <h2>Order confirmed</h2>
+  <p>Order <span data-testid="order-id"></span>, total <span data-testid="order-total"></span> (mock payment)</p>
+</section>
+</main>
+<script src="/client.js"></script>
+<script>
+let catalog = [];
+const ready = (async () => {
+  catalog = (await (await fetch("/api/catalog")).json()).items;
+  const sel = document.querySelector("[data-testid=checkout-sku]");
+  for (const c of catalog) {
+    const o = document.createElement("option");
+    o.value = c.sku;
+    o.textContent = `${c.name} - $${(c.priceCents / 100).toFixed(2)}`;
+    sel.append(o);
+  }
+})();
+document.getElementById("checkout-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await ready;
+  const f = new FormData(e.target);
+  const product = catalog.find((c) => c.sku === f.get("sku"));
+  // The page sends the displayed unit price, as many real front ends do.
+  // A correct server must ignore it (see finding D10).
+  const body = {
+    items: [{ sku: product.sku, qty: Number(f.get("qty")), unitCents: product.priceCents }],
+    paymentMethod: f.get("paymentMethod"),
+  };
+  const data = await postJson("/api/checkout", body);
+  if (!data) return;
+  document.querySelector("[data-testid=order-id]").textContent = `#${data.order.id}`;
+  document.querySelector("[data-testid=order-total]").textContent = `$${(data.order.totalCents / 100).toFixed(2)}`;
+  document.getElementById("receipt").hidden = false;
+});
+</script>
+</body></html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Log in - Chirp</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/style.css"></head>
+<body><header><a href="/feed"><strong>Chirp</strong></a>
+<nav><a href="/feed">Feed</a> <a href="/messages">Messages</a> <a href="/checkout">Checkout</a>
+<a href="/signup">Sign up</a> <a href="/login">Log in</a></nav></header>
+<main>
+<h1>Log in</h1>
+<form id="login-form">
+  <label>Username <input name="username" data-testid="login-username" required></label>
+  <label>Password <input name="password" type="password" data-testid="login-password" required></label>
+  <button type="submit" data-testid="login-submit">Continue</button>
+</form>
+<p class="error" data-testid="error" role="alert"></p>
+</main>
+<script src="/client.js"></script>
+<script>form("login-form", "/api/login", () => { location.href = "/2fa"; });</script>
+</body></html>

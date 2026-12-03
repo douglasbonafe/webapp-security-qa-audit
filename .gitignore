@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+.env
+.env.*
+!.env.example
+results/
+test-results/
+playwright-report/
+blob-report/
+*.jar
+.DS_Store

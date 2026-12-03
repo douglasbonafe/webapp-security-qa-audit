@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Messages - Chirp</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/style.css"></head>
+<body><header><a href="/feed"><strong>Chirp</strong></a>
+<nav><a href="/feed">Feed</a> <a href="/messages">Messages</a> <a href="/checkout">Checkout</a>
+<a href="/signup">Sign up</a> <a href="/login">Log in</a></nav></header>
+<main>
+<h1>Direct messages</h1>
+<form id="message-form">
+  <label>To <input name="to" data-testid="message-to" required></label>
+  <label>Message <textarea name="body" data-testid="message-body" required></textarea></label>
+  <button type="submit" data-testid="message-submit">Send</button>
+</form>
+<p class="error" data-testid="error" role="alert"></p>
+<ul id="messages" data-testid="message-list"></ul>
+</main>
+<script src="/client.js"></script>
+<script>
+async function loadMessages() {
+  const r = await fetch("/api/messages");
+  if (r.status === 401) { location.href = "/login"; return; }
+  const list = document.getElementById("messages");
+  list.replaceChildren();
+  for (const m of (await r.json()).messages) {
+    const li = document.createElement("li");
+    li.dataset.testid = "message";
+    li.textContent = `@${m.from} -> @${m.to}: ${m.body}`; // textContent: never parsed as HTML
+    list.append(li);
+  }
+}
+form("message-form", "/api/messages", () => { document.getElementById("message-form").reset(); loadMessages(); });
+loadMessages();
+</script>
+</body></html>

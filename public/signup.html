@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Sign up - Chirp</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/style.css"></head>
+<body><header><a href="/feed"><strong>Chirp</strong></a>
+<nav><a href="/feed">Feed</a> <a href="/messages">Messages</a> <a href="/checkout">Checkout</a>
+<a href="/signup">Sign up</a> <a href="/login">Log in</a></nav></header>
+<main>
+<h1>Create an account</h1>
+<form id="signup-form">
+  <label>Username <input name="username" data-testid="signup-username" required></label>
+  <label>Email <input name="email" type="email" data-testid="signup-email" required></label>
+  <label>Password <input name="password" type="password" data-testid="signup-password" required></label>
+  <button type="submit" data-testid="signup-submit">Sign up</button>
+</form>
+<p class="error" data-testid="error" role="alert"></p>
+<section id="enrolled" hidden>
+  <h2>Set up two-step login</h2>
+  <p>Add this secret to your authenticator app (demo secret, same for every account):</p>
+  <code data-testid="totp-secret"></code>
+  <p><a href="/login" data-testid="go-login">Continue to log in</a></p>
+</section>
+</main>
+<script src="/client.js"></script>
+<script>
+form("signup-form", "/api/signup", (data) => {
+  document.querySelector("[data-testid=totp-secret]").textContent = data.totp.secret;
+  document.getElementById("enrolled").hidden = false;
+});
+</script>
+</body></html>

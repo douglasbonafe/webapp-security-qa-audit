@@ -1,0 +1,29 @@
+{
+  "name": "webapp-security-qa-audit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo web app (Chirp) with planted OWASP Top 10 defects, a Playwright suite that catches them, and a generated findings report.",
+  "author": "Douglas S. Bonafe",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.js",
+    "start:vulnerable": "APP_MODE=vulnerable node src/server.js",
+    "start:fixed": "APP_MODE=fixed node src/server.js",
+    "test:fixed": "APP_MODE=fixed playwright test",
+    "test:vulnerable": "APP_MODE=vulnerable playwright test",
+    "selftest": "node scripts/selftest.js",
+    "selftest:quick": "node scripts/selftest.js --quick",
+    "report": "node scripts/generate-report.js",
+    "verify": "node scripts/selftest.js && node scripts/generate-report.js",
+    "totp": "node scripts/totp.js"
+  },
+  "dependencies": {
+    "cookie-parser": "1.4.7",
+    "express": "4.21.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0"
+  }
+}

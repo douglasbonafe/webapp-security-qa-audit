@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  security-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Fixed build - every test must pass
+        run: npm run test:fixed
+
+      - name: Self-test - fixed passes, vulnerable fails, each defect caught in isolation
+        run: npm run selftest
+
+      - name: Regenerate the findings report from the vulnerable run
+        run: npm run report
+
+      - name: The committed report must match the regenerated one
+        run: git diff --exit-code reports/findings-report.md
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-and-report
+          path: |
+            results/
+            reports/findings-report.md
